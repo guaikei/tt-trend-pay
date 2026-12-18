@@ -6,9 +6,9 @@
 
 **About this skill**: Pay-per-query public TikTok data. Keyword search for videos, a creator's posts, and video comments. About **CNY 0.20 + 10–20 seconds** each. Keywords: TikTok, search, comments, competitor analysis, pay per query, WeChat Pay.
 
-**Version**: `1.0.0`. Changelog: `references/changelog.md` (Chinese). Needs Node.js 18+. Feedback: [TikTok热点追踪·按次查询](https://www.guaikei.com).
+**Version**: `1.1.0`. Changelog: `references/changelog.md` (Chinese). Needs Node.js 18+. Feedback: [TikTok热点追踪·按次查询](https://www.guaikei.com).
 
-Caps: search ≤30, posts ≤30, comments ≤40.
+Caps: search ≤30, posts ≤30, comments ≤40. Search optional `--region` (ISO alpha-2; omit = US-default).
 
 ## ✨ Scenarios
 
@@ -21,8 +21,8 @@ Caps: search ≤30, posts ≤30, comments ≤40.
 ## ⏱️ Start
 
 ```bash
-node scripts/search-cli.js --keyword "AI" --sort 1 --limit 10
-node scripts/search-cli.js --keyword "AI" --sort 1 --limit 10 --dry-run
+node scripts/search-cli.js --keyword "AI" --sort 1 --region JP --limit 10
+node scripts/search-cli.js --keyword "AI" --sort 1 --region JP --limit 10 --dry-run
 ```
 
 First run returns `payment_required`. After WeChat Pay, rerun with the same flags plus `--out-trade-no`.

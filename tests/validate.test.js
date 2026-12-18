@@ -11,6 +11,7 @@ const {
   publicCode,
 } = require("../scripts/run");
 const { parseVideoUrl, parseProfileUrl } = require("../scripts/url");
+const { normalizeSearchRegion } = require("../scripts/region");
 const { paymentFrom402, statusCode, pickTrace } = require("../scripts/pay");
 const config = require("../scripts/config");
 const pkg = require("../package.json");
@@ -22,7 +23,7 @@ const searchSpec = {
   limitText: "付费版 TikTok 搜索最多 30 条。",
   required: ["keyword"],
   numbers: ["sort", "time", "limit"],
-  defaults: { sort: 0, time: 0, limit: 10, out_trade_no: "" },
+  defaults: { sort: 0, time: 0, region: "", limit: 10, out_trade_no: "" },
   rules: {
     keyword: { kind: "string", label: "关键词", minRunes: 1, maxRunes: 100 },
     sort: { kind: "int", flag: "--sort", oneOf: [0, 1] },
@@ -30,12 +31,22 @@ const searchSpec = {
     limit: { kind: "int", flag: "--limit", min: 1, max: 30, planLimit: true },
   },
   body(values) {
-    return {
+    let region = "";
+    try {
+      region = normalizeSearchRegion(values.region);
+    } catch (err) {
+      const error = new Error(err.message);
+      error.code = "INVALID_ARGS";
+      throw error;
+    }
+    const out = {
       keyword: values.keyword,
       sort: values.sort,
       time: values.time,
       limit: values.limit,
     };
+    if (region) out.region = region;
+    return out;
   },
 };
 
@@ -137,6 +148,41 @@ describe("buildPayload", () => {
     assert.equal(payload.sort, 1);
     assert.equal(payload.time, 7);
     assert.equal(payload.limit, 10);
+    assert.equal("region" in payload, false);
+  });
+
+  it("keeps canonical region and aliases UK to GB", () => {
+    const jp = buildPayload(searchSpec, {
+      keyword: "AI",
+      sort: 0,
+      time: 0,
+      region: "jp",
+      limit: 10,
+    });
+    assert.equal(jp.error, undefined);
+    assert.equal(jp.payload.region, "JP");
+
+    const uk = buildPayload(searchSpec, {
+      keyword: "AI",
+      sort: 0,
+      time: 0,
+      region: "UK",
+      limit: 10,
+    });
+    assert.equal(uk.error, undefined);
+    assert.equal(uk.payload.region, "GB");
+  });
+
+  it("rejects illegal search region", () => {
+    const { error } = buildPayload(searchSpec, {
+      keyword: "AI",
+      sort: 0,
+      time: 0,
+      region: "XX",
+      limit: 10,
+    });
+    assert.equal(error.code, "INVALID_ARGS");
+    assert.match(error.message, /ISO 3166-1|region/i);
   });
 
   it("rejects search over plan limit", () => {
@@ -260,10 +306,23 @@ describe("helpers", () => {
 
 describe("cli dry-run", () => {
   it("search / post / comment dry-run", () => {
-    const search = dryRun("search-cli.js", ["--keyword", "AI", "--sort", "1", "--dry-run"]);
+    const search = dryRun("search-cli.js", [
+      "--keyword",
+      "AI",
+      "--sort",
+      "1",
+      "--region",
+      "JP",
+      "--dry-run",
+    ]);
     assert.equal(search.status, "dry_run");
     assert.equal(search.request.action, "tt_search");
+    assert.equal(search.request.region, "JP");
     assert.equal(search.request.limit, 10);
+
+    const searchDefault = dryRun("search-cli.js", ["--keyword", "AI", "--dry-run"]);
+    assert.equal(searchDefault.status, "dry_run");
+    assert.equal("region" in searchDefault.request, false);
 
     const post = dryRun("post-cli.js", [
       "--url",

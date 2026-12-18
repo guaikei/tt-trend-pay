@@ -1,6 +1,6 @@
 {
   "name": "tt-trend-pay",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "TikTok 公开数据按次付费。关键词搜视频、博主作品、视频评论。每次 0.20 元，微信支付。输出结构化 JSON。",
   "keywords": [
     "tiktok",
@@ -25,6 +25,7 @@
     "scripts/config.js",
     "scripts/url.js",
     "scripts/keyword.js",
+    "scripts/region.js",
     "scripts/pay.js",
     "scripts/run.js",
     "scripts/search-cli.js",

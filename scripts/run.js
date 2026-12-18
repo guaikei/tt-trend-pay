@@ -3,13 +3,14 @@ const { invoke, pollTask } = require("./pay");
 const { parseVideoUrl, parseProfileUrl, PROFILE_MESSAGE, VIDEO_MESSAGE } = require("./url");
 const { normalizeKeyword, keywordError } = require("./keyword");
 
-const VALUE_REQUIRED_KEYS = new Set(["keyword", "url", "out_trade_no"]);
+const VALUE_REQUIRED_KEYS = new Set(["keyword", "url", "region", "out_trade_no"]);
 
 const JSON_ARG_KEYS = new Set([
   "keyword",
   "url",
   "sort",
   "time",
+  "region",
   "limit",
   "out_trade_no",
   "dry_run",

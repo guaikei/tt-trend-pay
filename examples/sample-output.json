@@ -6,12 +6,13 @@
   "out_trade_no": "S202611300000000000000001",
   "task_id": "00000000-0000-4000-8000-000000000001",
   "request": {
-    "skill_id": "tt-trend-pay",
-    "skill_version": "1.0.0",
+    "skill_id": "tiktok-pay",
+    "skill_version": "1.1.0",
     "action": "tt_search",
     "keyword": "AI",
     "sort": 1,
     "time": 0,
+    "region": "JP",
     "limit": 10
   },
   "results": [

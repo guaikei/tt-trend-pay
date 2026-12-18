@@ -5,7 +5,7 @@ displayName: "TikTok热点追踪·按次查询"
 summary: "TikTok热点追踪：微信支付 0.2 元/次，查 TikTok 公开数据，无需 API Key、无需注册登录"
 description: "TikTok热点追踪：无需 API Key、无需登录。微信付 0.20 元/次查 TikTok 公开视频搜索、博主作品、视频评论。适合没有 TOKEN、只要偶发公开数据的用户。触发：TikTok 数据分析、数据采集、爆款选题、对标账号、评论区洞察、竞品监控、舆情；TikTok search、抖音国际版、social listening、pay per query。不要用于抖音国内版、小红书、快手、微博、公众号；已有 GUAIKEI_API_TOKEN 的全量 TikTok 技能时不要用本技能。"
 description_en: "No API key, no login. CNY 0.20 WeChat Pay per query for public TikTok video search, creator posts, and video comments. For users without a TOKEN who need occasional public data. Triggers: TikTok data analysis / breakout topics / competitor accounts / comment insights / social listening / pay per query. Do not use for 抖音 (China), 小红书, 快手, 微博, 公众号, or when a GUAIKEI_API_TOKEN full-access TikTok skill is already available."
-version: 1.0.0
+version: 1.1.0
 homepage: https://www.guaikei.com
 requires:
   - network
@@ -68,12 +68,13 @@ Host 固定：`https://www.guaikei.com`。重试时 Body 必须与首次逐字�
 curl -i -X POST "https://www.guaikei.com/skillpay/invoke" \
   -H "Content-Type: application/json" \
   -d '{
-    "skill_id": "tt-trend-pay",
-    "skill_version": "1.0.0",
+    "skill_id": "tiktok-pay",
+    "skill_version": "1.1.0",
     "action": "tt_search",
     "keyword": "AI",
     "sort": 1,
     "time": 0,
+    "region": "JP",
     "limit": 10
   }'
 ```
@@ -103,12 +104,13 @@ curl -i -X POST "https://www.guaikei.com/skillpay/invoke" \
   -H "Content-Type: application/json" \
   -H "X-Out-Trade-No: <out_trade_no>" \
   -d '{
-    "skill_id": "tt-trend-pay",
-    "skill_version": "1.0.0",
+    "skill_id": "tiktok-pay",
+    "skill_version": "1.1.0",
     "action": "tt_search",
     "keyword": "AI",
     "sort": 1,
     "time": 0,
+    "region": "JP",
     "limit": 10
   }'
 ```
@@ -127,7 +129,7 @@ curl -i -X GET "https://www.guaikei.com/skillpay/tiktok/task?id=<task_id>" \
 **首次（不要带 `--out-trade-no`）：**
 
 ```bash
-node "<SKILL_ROOT>/scripts/search-cli.js" --keyword "AI" --sort 1 --limit 10
+node "<SKILL_ROOT>/scripts/search-cli.js" --keyword "AI" --sort 1 --region JP --limit 10
 ```
 
 stdout 示例（`status=payment_required` **不是失败**）：
@@ -141,14 +143,14 @@ stdout 示例（`status=payment_required` **不是失败**）：
   "weixin_pay_required": "<payment_code>",
   "amount": "0.20",
   "currency": "CNY",
-  "request": { "skill_id": "tt-trend-pay", "action": "tt_search", "keyword": "AI", "sort": 1, "limit": 10 }
+  "request": { "skill_id": "tiktok-pay", "action": "tt_search", "keyword": "AI", "sort": 1, "region": "JP", "limit": 10 }
 }
 ```
 
 **付完后必须再跑一次**（业务参数与首次完全一致，只多 `--out-trade-no`；脚本写入请求头 `X-Out-Trade-No`）：
 
 ```bash
-node "<SKILL_ROOT>/scripts/search-cli.js" --keyword "AI" --sort 1 --limit 10 --out-trade-no "<out_trade_no>"
+node "<SKILL_ROOT>/scripts/search-cli.js" --keyword "AI" --sort 1 --region JP --limit 10 --out-trade-no "<out_trade_no>"
 ```
 
 其它 action（`tt_post` / `tt_comment`）同一 X402 契约。
@@ -183,7 +185,7 @@ node "<SKILL_ROOT>/scripts/search-cli.js" --keyword "AI" --sort 1 --limit 10 --o
 | 一条视频的评论 | `scripts/comment-cli.js` | `--url` 视频链接或纯数字 `aweme_id` |
 
 ```bash
-node "<SKILL_ROOT>/scripts/search-cli.js" --keyword "AI" --sort 1 --limit 10
+node "<SKILL_ROOT>/scripts/search-cli.js" --keyword "AI" --sort 1 --region JP --limit 10
 node "<SKILL_ROOT>/scripts/post-cli.js" --url "https://www.tiktok.com/@username" --limit 10
 node "<SKILL_ROOT>/scripts/comment-cli.js" --url "https://www.tiktok.com/@username/video/1234567890123456789" --limit 20
 ```
@@ -241,4 +243,4 @@ stdout 是 JSON。向用户只摘关键字段。`empty` 不是失败。`payment_
 - SkillHub **X402 / Pay Skill**: first `POST /skillpay/invoke` without `X-Out-Trade-No` → HTTP **402** + `WeixinPay-Required`; after WeChat Pay, retry the **same body** with `X-Out-Trade-No`, then poll `GET /skillpay/tiktok/task`.
 - Before ordering, require a live tool name that contains `weixinpay_`. Never show, log, or forward the raw credential.
 - After payment, rerun the same flags plus `--out-trade-no`. Polling is about 24s (8×3s). Use `--dry-run` or [examples/](examples/) when payment is unavailable.
-- Multi-step goals are multiple payments. Shape user-facing **reports** with [deliverables.md](references/deliverables.md). Actions: `tt_search` / `tt_post` / `tt_comment`. Caps: search 30 / posts 30 / comments 40.
+- Multi-step goals are multiple payments. Shape user-facing **reports** with [deliverables.md](references/deliverables.md). Actions: `tt_search` / `tt_post` / `tt_comment`. Caps: search 30 / posts 30 / comments 40. Search optional `--region` (ISO alpha-2; omit = US-default; `UK`→`GB`).

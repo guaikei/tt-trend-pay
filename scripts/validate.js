@@ -10,6 +10,7 @@ const runtimeScripts = [
   "config.js",
   "url.js",
   "keyword.js",
+  "region.js",
   "pay.js",
   "run.js",
   "search-cli.js",

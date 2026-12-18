@@ -5,12 +5,13 @@
     "error_code": "OK",
     "message": "仅校验参数，未发起支付",
     "request": {
-      "skill_id": "tt-trend-pay",
-      "skill_version": "1.0.0",
+      "skill_id": "tiktok-pay",
+      "skill_version": "1.1.0",
       "action": "tt_search",
       "keyword": "AI",
       "sort": 1,
       "time": 0,
+      "region": "JP",
       "limit": 10
     }
   },
@@ -24,12 +25,13 @@
     "amount": "0.20",
     "currency": "CNY",
     "request": {
-      "skill_id": "tt-trend-pay",
-      "skill_version": "1.0.0",
+      "skill_id": "tiktok-pay",
+      "skill_version": "1.1.0",
       "action": "tt_search",
       "keyword": "AI",
       "sort": 1,
       "time": 0,
+      "region": "JP",
       "limit": 10
     }
   },
@@ -40,8 +42,8 @@
     "out_trade_no": "S202611300000000000000003",
     "task_id": "00000000-0000-4000-8000-000000000002",
     "request": {
-      "skill_id": "tt-trend-pay",
-      "skill_version": "1.0.0",
+      "skill_id": "tiktok-pay",
+      "skill_version": "1.1.0",
       "action": "tt_comment",
       "url": "7123456789012345678",
       "limit": 10
@@ -55,8 +57,8 @@
     "out_trade_no": "S202611300000000000000004",
     "task_id": "00000000-0000-4000-8000-000000000003",
     "request": {
-      "skill_id": "tt-trend-pay",
-      "skill_version": "1.0.0",
+      "skill_id": "tiktok-pay",
+      "skill_version": "1.1.0",
       "action": "tt_post",
       "url": "https://www.tiktok.com/@example",
       "sort": 0,
